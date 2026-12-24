@@ -13395,48 +13395,11 @@ end
 -- Each asset is a single letter, spelling VIOLETTE from left to right.
 _G._VioletteccPlayLoadIntroNow = function() pcall(function() playVioletteLoadIntro(function() end) end) end
 
--- V2 intro loader: runs olivia's self-contained intro source (embedded mp3 + mp4).
--- Loaded from, in priority order:
---   1. _G._VioletteccV2IntroSource — raw lua source string
---   2. _G._VioletteccV2IntroURL    — HTTP URL that returns raw lua
---   3. local file "VioletteccIntroV2.lua" in the executor workspace folder
-_G._VioletteccV2IntroPaths = _G._VioletteccV2IntroPaths or {
-    "VioletteccIntroV2.lua", "VioletteIntroV2.lua", "intro_v2.lua",
-}
-local function _tryRunV2IntroSource(onFinished)
-    local src = _G._VioletteccV2IntroSource
-    if type(src) ~= "string" or #src == 0 then
-        local url = _G._VioletteccV2IntroURL
-        if type(url) == "string" and #url > 0 then
-            local ok, body = pcall(game.HttpGet, game, url)
-            if ok and type(body) == "string" and #body > 0 then src = body end
-        end
-    end
-    if type(src) ~= "string" or #src == 0 then
-        if type(readfile) == "function" and type(isfile) == "function" then
-            for _, p in ipairs(_G._VioletteccV2IntroPaths or {}) do
-                local okF, has = pcall(isfile, p)
-                if okF and has then
-                    local okR, body = pcall(readfile, p)
-                    if okR and type(body) == "string" and #body > 0 then src = body; break end
-                end
-            end
-        end
-    end
-    if type(src) ~= "string" or #src == 0 then return false end
-    local f, err = (loadstring or load)(src, "=VioletteccIntroV2")
-    if not f then return false end
-    task.spawn(function()
-        local ok = pcall(f)
-        if onFinished then pcall(onFinished) end
-    end)
-    return true
-end
+-- V2 external source loading removed for safety.
 
 playVioletteLoadIntro = function(onFinished)
     if _G._VioletteccLoadIntroCleanup then pcall(_G._VioletteccLoadIntroCleanup) end
     local _v2 = _G._VioletteccV2Intro == true
-    if _v2 and _tryRunV2IntroSource(onFinished) then return end
     if _G._VioletteccPlayIntroSong then
         local _song = _v2 and "Song V2" or (_G._VioletteccIntroSong or "Song 1")
         pcall(_G._VioletteccPlayIntroSong, _song, false)
